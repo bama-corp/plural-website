@@ -3,6 +3,9 @@ export const INGRESSO_CHANNEL_ID = 'UC5XG4yYM-_DQ-3HPRuam76Q';
 /** Featured video on the channel home (the one shown when you open @ingresso-com). */
 export const INGRESSO_FEATURED_FALLBACK_ID = 'y80_2R-aPT0';
 
+/** Homepage front video: Vingadores — Doutor Destino | Trailer Final Dublado. */
+export const HERO_VIDEO_ID = '3kni6D-HrsI';
+
 const FEATURED_ID_RE =
   /"channelVideoPlayerRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"/;
 const SHELF_VIDEO_RE =
@@ -30,8 +33,8 @@ const parseChannelVideoIds = (html: string, limit: number) => {
   return ids.slice(0, limit);
 };
 
-const HERO_STORE = 'plural.yt.hero.v4';
-/** Homepage front video: re-check the channel's latest upload every 20 days. */
+const HERO_STORE = 'plural.yt.hero.v5';
+/** Homepage front video stays on the pinned trailer. The 20-day timer still runs. */
 export const HERO_VIDEO_TTL_MS = 20 * 24 * 60 * 60 * 1000;
 
 type HeroStore = { id: string; at: number };
@@ -57,7 +60,7 @@ const writeHeroStore = (id: string) => {
 
 /** Last known front video, even if the 20-day window already expired. */
 export const peekHeroVideoId = (): string =>
-  readHeroStore()?.id ?? INGRESSO_FEATURED_FALLBACK_ID;
+  readHeroStore()?.id ?? HERO_VIDEO_ID;
 
 /** Saved front video while the 20-day window is still valid. */
 export const freshHeroVideoId = (): string | null => {
@@ -77,33 +80,14 @@ export const heroVideoRefreshDelayMs = (): number => {
   return Math.max(0, HERO_VIDEO_TTL_MS - (Date.now() - stored.at));
 };
 
-async function pullIngressoFeaturedVideoId(): Promise<string | null> {
-  try {
-    const response = await fetch(`/api/yt-channel/${encodeURIComponent('ingresso-com')}?latest=1`);
-    if (!response.ok) return null;
-    const html = await response.text();
-    if (html.includes('id="root"') && !html.includes('videoId')) return null;
-    return parseChannelVideoIds(html, 1)[0] ?? null;
-  } catch {
-    return null;
-  }
-}
-
-/** Fetch the channel featured video and stamp a new 20-day window. */
+/** Keep the pinned trailer and stamp a new 20-day window. */
 export async function refreshHeroVideoId(): Promise<string | null> {
-  const next = await pullIngressoFeaturedVideoId();
-  if (!next) return null;
-  writeHeroStore(next);
-  return next;
+  writeHeroStore(HERO_VIDEO_ID);
+  return HERO_VIDEO_ID;
 }
 
-/**
- * Cached featured video while the 20-day window is valid.
- * When it expires (or on first visit), pull a fresh ID from @ingresso-com.
- */
+/** Homepage front video. Always the pinned trailer, ignoring an older cache. */
 export async function resolveHeroVideoId(): Promise<string | null> {
-  const fresh = freshHeroVideoId();
-  if (fresh) return fresh;
   return refreshHeroVideoId();
 }
 
