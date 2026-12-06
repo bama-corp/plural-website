@@ -3,9 +3,6 @@ export const INGRESSO_CHANNEL_ID = 'UC5XG4yYM-_DQ-3HPRuam76Q';
 /** Featured video on the channel home (the one shown when you open @ingresso-com). */
 export const INGRESSO_FEATURED_FALLBACK_ID = 'y80_2R-aPT0';
 
-/** Channel uploads playlist. YouTube serves this inside the player, with no proxy. */
-export const INGRESSO_UPLOADS_PLAYLIST_ID = 'UU5XG4yYM-_DQ-3HPRuam76Q';
-
 const FEATURED_ID_RE =
   /"channelVideoPlayerRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"/;
 const SHELF_VIDEO_RE =
@@ -33,7 +30,7 @@ const parseChannelVideoIds = (html: string, limit: number) => {
   return ids.slice(0, limit);
 };
 
-const HERO_STORE = 'plural.yt.hero.v2';
+const HERO_STORE = 'plural.yt.hero.v3';
 /** Homepage front video: re-check the channel featured clip every 20 days. */
 export const HERO_VIDEO_TTL_MS = 20 * 24 * 60 * 60 * 1000;
 
