@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   HERO_VIDEO_TTL_MS,
+  INGRESSO_UPLOADS_PLAYLIST_ID,
+  freshHeroVideoId,
   heroVideoRefreshDelayMs,
-  peekHeroVideoId,
   refreshHeroVideoId,
   resolveHeroVideoId,
+  saveHeroVideoId,
 } from '../lib/youtubeFeed';
 import heroFallback from '../assets/videos/hero.webm';
 
@@ -14,6 +16,7 @@ type YTPlayer = {
   mute: () => void;
   destroy: () => void;
   loadVideoById: (opts: string | { videoId: string }) => void;
+  getVideoData?: () => { video_id?: string };
 };
 
 type YTNamespace = {
@@ -81,15 +84,26 @@ const YouTubeHeroBackground = () => {
     let cancelled = false;
     let observer: IntersectionObserver | undefined;
     let refreshTimer: number | undefined;
-    let currentId = peekHeroVideoId();
+    let currentId = freshHeroVideoId() ?? '';
+    let usingPlaylist = !currentId;
+    let playerReady = false;
 
-    const applyVideo = (videoId: string) => {
+    const applyVideo = (videoId: string | null) => {
       if (!videoId || videoId === currentId) return;
       currentId = videoId;
-      if (!playerRef.current) return;
+      usingPlaylist = false;
+      saveHeroVideoId(videoId);
+      if (!playerRef.current || !playerReady) return;
       playerRef.current.loadVideoById(videoId);
       playerRef.current.mute();
       playerRef.current.playVideo();
+    };
+
+    const pinPlaylistVideo = (player: YTPlayer) => {
+      if (!usingPlaylist) return;
+      const videoId = player.getVideoData?.().video_id ?? '';
+      if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return;
+      applyVideo(videoId);
     };
 
     const checkForNewVideo = async (force = false) => {
@@ -118,7 +132,7 @@ const YouTubeHeroBackground = () => {
       const player = new YT.Player(mountRef.current, {
         width: '100%',
         height: '100%',
-        videoId: currentId,
+        ...(usingPlaylist ? {} : { videoId: currentId }),
         playerVars: {
           autoplay: 1,
           mute: 1,
@@ -126,8 +140,9 @@ const YouTubeHeroBackground = () => {
           modestbranding: 1,
           rel: 0,
           playsinline: 1,
-          loop: 1,
-          playlist: currentId,
+          ...(usingPlaylist
+            ? { listType: 'playlist', list: INGRESSO_UPLOADS_PLAYLIST_ID }
+            : { loop: 1, playlist: currentId }),
           fs: 0,
           disablekb: 1,
           iv_load_policy: 3,
@@ -136,12 +151,15 @@ const YouTubeHeroBackground = () => {
         },
         events: {
           onReady: event => {
+            playerReady = true;
             event.target.mute();
+            if (currentId && !usingPlaylist) event.target.loadVideoById(currentId);
             event.target.playVideo();
           },
           onStateChange: event => {
             if (event.data === YT_PLAYING) {
               setYoutubeReady(true);
+              pinPlaylistVideo(event.target);
             }
             if (event.data === YT_ENDED) {
               event.target.playVideo();

@@ -3,6 +3,9 @@ export const INGRESSO_CHANNEL_ID = 'UC5XG4yYM-_DQ-3HPRuam76Q';
 /** Featured video on the channel home (the one shown when you open @ingresso-com). */
 export const INGRESSO_FEATURED_FALLBACK_ID = 'y80_2R-aPT0';
 
+/** Channel uploads playlist. YouTube serves this inside the player, with no proxy. */
+export const INGRESSO_UPLOADS_PLAYLIST_ID = 'UU5XG4yYM-_DQ-3HPRuam76Q';
+
 const FEATURED_ID_RE =
   /"channelVideoPlayerRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"/;
 const SHELF_VIDEO_RE =
@@ -59,6 +62,18 @@ const writeHeroStore = (id: string) => {
 export const peekHeroVideoId = (): string =>
   readHeroStore()?.id ?? INGRESSO_FEATURED_FALLBACK_ID;
 
+/** Saved front video while the 20-day window is still valid. */
+export const freshHeroVideoId = (): string | null => {
+  const stored = readHeroStore();
+  if (!stored?.id) return null;
+  if (Date.now() - stored.at > HERO_VIDEO_TTL_MS) return null;
+  return stored.id;
+};
+
+export const saveHeroVideoId = (id: string) => {
+  writeHeroStore(id);
+};
+
 export const heroVideoRefreshDelayMs = (): number => {
   const stored = readHeroStore();
   if (!stored?.id) return 0;
@@ -78,25 +93,24 @@ async function pullIngressoFeaturedVideoId(): Promise<string | null> {
 }
 
 /** Fetch the channel featured video and stamp a new 20-day window. */
-export async function refreshHeroVideoId(): Promise<string> {
+export async function refreshHeroVideoId(): Promise<string | null> {
   const next = await pullIngressoFeaturedVideoId();
-  if (next) {
-    writeHeroStore(next);
-    return next;
-  }
-  return peekHeroVideoId();
+  if (!next) return null;
+  writeHeroStore(next);
+  return next;
 }
 
 /**
  * Cached featured video while the 20-day window is valid.
  * When it expires (or on first visit), pull a fresh ID from @ingresso-com.
  */
-export async function resolveHeroVideoId(): Promise<string> {
-  if (heroVideoRefreshDelayMs() > 0) return peekHeroVideoId();
+export async function resolveHeroVideoId(): Promise<string | null> {
+  const fresh = freshHeroVideoId();
+  if (fresh) return fresh;
   return refreshHeroVideoId();
 }
 
-export async function fetchIngressoFeaturedVideoId(): Promise<string> {
+export async function fetchIngressoFeaturedVideoId(): Promise<string | null> {
   return resolveHeroVideoId();
 }
 

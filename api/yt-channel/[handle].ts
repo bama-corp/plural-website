@@ -5,9 +5,15 @@ type VercelRequest = IncomingMessage & {
   query?: { handle?: string | string[] };
 };
 
+const handleFromUrl = (url?: string) => {
+  const match = url?.match(/\/api\/yt-channel\/([^/?]+)/);
+  return match ? decodeURIComponent(match[1]) : '';
+};
+
 export default async function handler(req: VercelRequest, res: ServerResponse) {
   const raw = req.query?.handle;
-  const handle = Array.isArray(raw) ? raw[0] : raw ?? '';
+  const fromQuery = Array.isArray(raw) ? raw[0] : raw ?? '';
+  const handle = fromQuery || handleFromUrl(req.url);
 
   try {
     const body = await loadChannelMarkup(handle);

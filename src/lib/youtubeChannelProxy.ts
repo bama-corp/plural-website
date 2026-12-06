@@ -36,18 +36,22 @@ const toChannelMarkup = (ids: string[]) =>
     )
     .join('\n');
 
-const fetchText = async (url: string) => {
-  const response = await fetch(url, {
-    headers: {
-      'User-Agent': BROWSER_UA,
-      'Accept-Language': 'pt-PT,pt;q=0.9,en;q=0.8',
-      Cookie: 'CONSENT=YES+cb',
-    },
-    redirect: 'follow',
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!response.ok) return '';
-  return response.text();
+const fetchText = async (url: string, timeoutMs = 4000) => {
+  try {
+    const response = await fetch(url, {
+      headers: {
+        'User-Agent': BROWSER_UA,
+        'Accept-Language': 'pt-PT,pt;q=0.9,en;q=0.8',
+        Cookie: 'CONSENT=YES+cb',
+      },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!response.ok) return '';
+    return response.text();
+  } catch {
+    return '';
+  }
 };
 
 async function videosFromRss(channelId: string) {
@@ -64,12 +68,18 @@ export async function loadChannelMarkup(handle: string): Promise<string> {
   const clean = decodeURIComponent(handle).replace(/^@/, '').trim();
   if (!HANDLE_RE.test(clean)) return '';
 
-  const page = await fetchText(`https://www.youtube.com/@${encodeURIComponent(clean)}`);
+  const knownChannelId = KNOWN_CHANNEL_IDS[clean];
+  const [page, rssIds] = await Promise.all([
+    fetchText(`https://www.youtube.com/@${encodeURIComponent(clean)}`),
+    knownChannelId ? videosFromRss(knownChannelId) : Promise.resolve([] as string[]),
+  ]);
   let ids = parsePageVideoIds(page);
 
   if (!ids.length) {
-    const channelId = page.match(CHANNEL_ID_RE)?.[1] ?? KNOWN_CHANNEL_IDS[clean];
-    if (channelId) ids = await videosFromRss(channelId);
+    const channelId = page.match(CHANNEL_ID_RE)?.[1] ?? knownChannelId;
+    ids = rssIds.length || !channelId || channelId === knownChannelId
+      ? rssIds
+      : await videosFromRss(channelId);
   }
 
   return ids.length ? toChannelMarkup(ids) : '';
