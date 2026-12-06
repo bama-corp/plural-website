@@ -8,6 +8,7 @@ import pluralWordmark from '../assets/images/logos/plural-wordmark.png';
 const navItems = [
   { name: 'Planos', href: '/planos' },
   { name: 'Catálogo', href: '/catalogo' },
+  { name: 'App', href: '/app' },
   { name: 'Indique', href: '/indique' },
   { name: 'Revendedores', href: '/revendedor' },
   { name: 'Sobre', href: '/sobre' },
@@ -59,7 +60,7 @@ const Header = () => {
           </Link>
 
           <nav
-            className="hidden lg:flex items-center gap-6"
+            className="hidden lg:flex items-center gap-4 xl:gap-6"
             role="navigation"
             aria-label="Menu principal"
           >
@@ -102,7 +103,7 @@ const Header = () => {
         <div
           id="mobile-menu"
           className={`lg:hidden overflow-hidden transition-all duration-300 ${
-            isMenuOpen ? 'max-h-[640px] opacity-100 pb-6' : 'max-h-0 opacity-0'
+            isMenuOpen ? 'max-h-[720px] opacity-100 pb-6' : 'max-h-0 opacity-0'
           }`}
         >
           <nav className="flex flex-col border-t border-white/10 pt-4">

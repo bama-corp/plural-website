@@ -212,6 +212,25 @@ export const contactInfo: ContactInfo = {
   phone: import.meta.env.VITE_WHATSAPP_NUMBER || '+244933623143',
 };
 
+export const appDownloads = [
+  {
+    id: 'windows' as const,
+    platform: 'Windows',
+    file: 'PLURA_Setup_0.1.0.exe',
+    version: '0.1.0',
+    href: '/api/app/windows',
+    text: 'Instalador para PC e portátil.',
+  },
+  {
+    id: 'android' as const,
+    platform: 'Android',
+    file: 'PLURA.apk',
+    version: null,
+    href: '/api/app/android',
+    text: 'Aplicação para telemóvel e tablet.',
+  },
+];
+
 export const socialMedia: SocialMedia = {
   facebook: 'https://facebook.com/plural',
   instagram: 'https://www.instagram.com/plural',

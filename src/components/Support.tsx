@@ -6,6 +6,7 @@ import { openWhatsApp, sendEmail } from '../utils/helpers';
 import { contactInfo } from '../data/mockData';
 import ContactModal from './ContactModal';
 import TextReel from './TextReel';
+import AppDownloads from './AppDownloads';
 
 const problems = [
   {
@@ -31,8 +32,8 @@ const problems = [
     id: 'config',
     title: 'TV Box ou app',
     steps: [
-      'Smart TV, Android TV, telemóvel ou computador — a instalação é guiada.',
-      'Pedimos o modelo do aparelho e fazemos o resto no WhatsApp.',
+      'Windows e Android: descarrega a app no site.',
+      'Smart TV, Fire Stick e os outros ecrãs — a instalação é guiada no WhatsApp.',
     ],
   },
   {
@@ -133,6 +134,11 @@ const Support = () => {
               </span>
             </div>
           ))}
+        </div>
+
+        <div className="mx-auto mt-20 sm:mt-28 max-w-4xl">
+          <p className="section-kicker mb-8">_ a app</p>
+          <AppDownloads />
         </div>
 
         <div className="mx-auto mt-20 sm:mt-28 max-w-6xl grid gap-20 lg:grid-cols-2 lg:gap-16">

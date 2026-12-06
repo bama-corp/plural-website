@@ -47,6 +47,12 @@ const Hero = () => {
               Ver planos
             </Link>
           </div>
+          <p className="mt-6 text-sm text-white/50">
+            <Link to="/app" className="text-white/80 hover:text-white underline-offset-4 hover:underline">
+              Descarregar a app
+            </Link>
+            {' '}para Windows e Android.
+          </p>
         </motion.div>
       </div>
 

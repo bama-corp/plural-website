@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const platforms = [
-  'Smart TV',
-  'Android',
-  'iOS',
-  'Windows',
-  'Fire Stick',
-  'Android Box',
-  'LG',
-  'Samsung',
+  { name: 'Smart TV' },
+  { name: 'Android', href: '/app' },
+  { name: 'iOS' },
+  { name: 'Windows', href: '/app' },
+  { name: 'Fire Stick' },
+  { name: 'Android Box' },
+  { name: 'LG' },
+  { name: 'Samsung' },
 ];
 
 const HIGHLIGHT_MS = 3000;
@@ -31,16 +32,22 @@ const HomeLogos = () => {
           Compatível com os ecrãs que já tens
         </p>
         <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-          {platforms.map((name, index) => {
+          {platforms.map((platform, index) => {
             const isOn = index === active;
-            return (
-              <span
-                key={name}
-                className={`text-sm sm:text-base font-semibold tracking-wide transition-colors duration-700 ${
-                  isOn ? 'text-white' : 'text-white/25'
-                }`}
+            const className = `text-sm sm:text-base font-semibold tracking-wide transition-colors duration-700 ${
+              isOn ? 'text-white' : 'text-white/25'
+            }`;
+            return platform.href ? (
+              <Link
+                key={platform.name}
+                to={platform.href}
+                className={`${className} hover:text-white`}
               >
-                {name}
+                {platform.name}
+              </Link>
+            ) : (
+              <span key={platform.name} className={className}>
+                {platform.name}
               </span>
             );
           })}

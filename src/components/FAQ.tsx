@@ -10,12 +10,12 @@ const faqData = [
   {
     question: 'Como se instala a Plural?',
     answer:
-      'A instalação é guiada e gratuita. A equipa configura o serviço no teu dispositivo por WhatsApp. Marcas um horário, fazemos o resto.',
+      'No Windows e no Android descarregas a app no site. Nos outros ecrãs a instalação é guiada e gratuita por WhatsApp: marcas um horário, fazemos o resto.',
   },
   {
     question: 'Que dispositivos são compatíveis?',
     answer:
-      'Smart TVs (Samsung, LG, Sony), telemóveis Android e iOS, tablets, computadores Windows e Mac, Fire Stick, Android TV Box, Apple TV e outros leitores de streaming.',
+      'Há app para Windows e Android, para descarregar no site. Também funciona em Smart TVs (Samsung, LG, Sony), iOS, tablets, Mac, Fire Stick, Android TV Box, Apple TV e outros leitores de streaming.',
   },
   {
     question: 'Como funciona o pagamento?',

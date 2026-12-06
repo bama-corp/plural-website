@@ -1,5 +1,6 @@
 import Hero from '../components/Hero';
 import HomeLogos from '../components/HomeLogos';
+import HomeApp from '../components/HomeApp';
 import HomeFeatures from '../components/HomeFeatures';
 import HomeShowcase from '../components/HomeShowcase';
 import HomeStats from '../components/HomeStats';
@@ -10,6 +11,7 @@ const Home = () => {
     <main>
       <Hero />
       <HomeLogos />
+      <HomeApp />
       <HomeFeatures />
       <HomeShowcase />
       <HomeStats />
