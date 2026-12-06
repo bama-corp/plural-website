@@ -12,7 +12,8 @@ const appDownloadPlugin = (): Plugin => {
     const channel = req.url?.match(/^\/api\/yt-channel\/([^/?]+)\/?(?:\?.*)?$/);
     if (channel) {
       try {
-        const body = await loadChannelMarkup(decodeURIComponent(channel[1]));
+        const latest = new URL(req.url ?? '', 'http://localhost').searchParams.get('latest') === '1';
+        const body = await loadChannelMarkup(decodeURIComponent(channel[1]), latest);
         if (!body) {
           res.statusCode = 502;
           res.setHeader('Cache-Control', 'no-store');
