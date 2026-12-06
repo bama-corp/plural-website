@@ -30,7 +30,7 @@ const parseChannelVideoIds = (html: string, limit: number) => {
   return ids.slice(0, limit);
 };
 
-const HERO_STORE = 'plural.yt.hero.v1';
+const HERO_STORE = 'plural.yt.hero.v2';
 /** Homepage front video: re-check the channel featured clip every 20 days. */
 export const HERO_VIDEO_TTL_MS = 20 * 24 * 60 * 60 * 1000;
 
@@ -69,7 +69,9 @@ async function pullIngressoFeaturedVideoId(): Promise<string | null> {
   try {
     const response = await fetch(`/api/yt-channel/${encodeURIComponent('ingresso-com')}`);
     if (!response.ok) return null;
-    return parseChannelVideoIds(await response.text(), 1)[0] ?? null;
+    const html = await response.text();
+    if (html.includes('id="root"') && !html.includes('videoId')) return null;
+    return parseChannelVideoIds(html, 1)[0] ?? null;
   } catch {
     return null;
   }

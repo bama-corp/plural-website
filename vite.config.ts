@@ -5,9 +5,32 @@ import {
   appDownloadFallback,
   resolveAppDirectUrl,
 } from './src/lib/mediafireDirect';
+import { loadChannelMarkup } from './src/lib/youtubeChannelProxy';
 
 const appDownloadPlugin = (): Plugin => {
   const handle = async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    const channel = req.url?.match(/^\/api\/yt-channel\/([^/?]+)\/?(?:\?.*)?$/);
+    if (channel) {
+      try {
+        const body = await loadChannelMarkup(decodeURIComponent(channel[1]));
+        if (!body) {
+          res.statusCode = 502;
+          res.setHeader('Cache-Control', 'no-store');
+          res.end();
+          return;
+        }
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(body);
+      } catch {
+        res.statusCode = 502;
+        res.setHeader('Cache-Control', 'no-store');
+        res.end();
+      }
+      return;
+    }
+
     const match = req.url?.match(/^\/api\/app\/(windows|android)\/?(?:\?.*)?$/);
     if (!match) {
       next();
@@ -63,14 +86,6 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: () => '/@ingresso-com',
       },
-      '/api/yt-channel': {
-        target: 'https://www.youtube.com',
-        changeOrigin: true,
-        rewrite: (path: string) => {
-          const handle = decodeURIComponent(path.replace(/^\/api\/yt-channel\/?/, ''));
-          return handle.startsWith('@') ? `/${handle}` : `/@${handle}`;
-        },
-      },
     },
   },
   preview: {
@@ -80,14 +95,6 @@ export default defineConfig({
         target: 'https://www.youtube.com',
         changeOrigin: true,
         rewrite: () => '/@ingresso-com',
-      },
-      '/api/yt-channel': {
-        target: 'https://www.youtube.com',
-        changeOrigin: true,
-        rewrite: (path: string) => {
-          const handle = decodeURIComponent(path.replace(/^\/api\/yt-channel\/?/, ''));
-          return handle.startsWith('@') ? `/${handle}` : `/@${handle}`;
-        },
       },
     },
   },
